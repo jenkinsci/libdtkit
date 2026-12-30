@@ -34,6 +34,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.io.StringReader;
+import java.util.HashMap;
 import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -46,8 +47,11 @@ import org.xml.sax.SAXException;
 
 import net.sf.saxon.lib.Feature;
 import net.sf.saxon.s9api.Processor;
+import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.Serializer;
+import net.sf.saxon.s9api.XdmAtomicValue;
+import net.sf.saxon.s9api.XdmValue;
 import net.sf.saxon.s9api.Xslt30Transformer;
 import net.sf.saxon.s9api.XsltCompiler;
 import net.sf.saxon.s9api.XsltExecutable;
@@ -260,6 +264,14 @@ public class ConversionService implements Serializable {
         // compile and load the XSL file
         XsltExecutable stylesheet = compiler.compile(xslSource);
         Xslt30Transformer transformer = stylesheet.load30();
+
+        if (params != null && !params.isEmpty()) {
+            Map<QName, XdmValue> parameters = new HashMap<>();
+            for (Map.Entry<String, Object> entry : params.entrySet()) {
+                parameters.put(new QName(entry.getKey()), new XdmAtomicValue(entry.getValue().toString()));
+            }
+            transformer.setStylesheetParameters(parameters);
+        }
 
         // create the output with its options
         Serializer out = processor.newSerializer(output);
